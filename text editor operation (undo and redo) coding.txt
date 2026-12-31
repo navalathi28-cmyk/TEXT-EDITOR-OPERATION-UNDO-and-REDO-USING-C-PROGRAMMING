@@ -1,0 +1,85 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 1000
+#define STACK_SIZE 100
+
+char text[MAX] = "";
+char undo_stack[STACK_SIZE][MAX];
+char redo_stack[STACK_SIZE][MAX];
+int undo_top = -1;
+int redo_top = -1;
+
+// Function to type text
+void type() {
+    char new_text[100];
+    printf("Enter text to add: ");
+    scanf(" %[^\n]", new_text);  // read until newline
+
+    // Save current state to undo stack
+    if (undo_top < STACK_SIZE - 1)
+        strcpy(undo_stack[++undo_top], text);
+
+    // Add new text
+    strcat(text, new_text);
+
+    // Clear redo stack
+    redo_top = -1;
+}
+
+// Function to undo last action
+void undo() {
+    if (undo_top >= 0) {
+        if (redo_top < STACK_SIZE - 1)
+            strcpy(redo_stack[++redo_top], text);
+
+        strcpy(text, undo_stack[undo_top--]);
+        printf("Undo performed.\n");
+    } else {
+        printf("Nothing to undo.\n");
+    }
+}
+
+// Function to redo last undone action
+void redo() {
+    if (redo_top >= 0) {
+        if (undo_top < STACK_SIZE - 1)
+            strcpy(undo_stack[++undo_top], text);
+
+        strcpy(text, redo_stack[redo_top--]);
+        printf("Redo performed.\n");
+    } else {
+        printf("Nothing to redo.\n");
+    }
+}
+
+// Function to display current text
+void display() {
+    printf("Current Text: \"%s\"\n", text);
+}
+
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n--- Text Editor Menu ---\n");
+        printf("1. Type Text\n");
+        printf("2. Undo\n");
+        printf("3. Redo\n");
+        printf("4. Display Text\n");
+        printf("5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: type(); break;
+            case 2: undo(); break;
+            case 3: redo(); break;
+            case 4: display(); break;
+            case 5: return 0;
+            default: printf("Invalid choice. Try again.\n");
+        }
+    }
+
+    return 0;
+}
